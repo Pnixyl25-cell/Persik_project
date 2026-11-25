@@ -15,6 +15,13 @@ import { mahasiswaList } from "@/Data/Dummy";
 import MahasiswaTable from "./MahasiswaTable";
 import MahasiswaModal from "./MahasiswaModal";
 
+import {
+  getAllMahasiswa,
+  storeMahasiswa,
+  updateMahasiswa,
+  deleteMahasiswa,
+} from "@/Utils/Apis/MahasiswaApi";
+
 const Mahasiswa = () => {
   // Hanya gunakan SATU deklarasi state untuk mahasiswa
   const [mahasiswa, setMahasiswa] = useState([]);
@@ -27,10 +34,14 @@ const Mahasiswa = () => {
   const navigate = useNavigate();
 
   // Simulasi fetch API
-  const fetchMahasiswa = async () => {
+  //const fetchMahasiswa = async () => {
     // Bisa disimulasikan delay atau nanti diganti fetch API
-    setMahasiswa(mahasiswaList);
-  };
+    //setMahasiswa(mahasiswaList);
+  //};
+
+  const fetchMahasiswa = async () => {
+  getAllMahasiswa().then((res) => setMahasiswa(res.data));
+};
   
   useEffect(() => {
     setTimeout(() => fetchMahasiswa(), 500);
@@ -70,7 +81,8 @@ const Mahasiswa = () => {
 
   if (isEdit) {
     confirmUpdate(() => {
-      updateMahasiswa(form.nim, form);
+      // updateMahasiswa(form.nim, form);
+      updateMahasiswa(form.id, form);
       toastSuccess("Data berhasil diperbarui");
       setForm({ nim: "", nama: "" });
       setIsEdit(false);
@@ -82,7 +94,8 @@ const Mahasiswa = () => {
       toastError("NIM sudah terdaftar!");
       return;
     }
-    addMahasiswa(form);
+    // addMahasiswa(form);
+    storeMahasiswa(form);
     toastSuccess("Data berhasil ditambahkan");
     setForm({ nim: "", nama: "" });
     setIsModalOpen(false);
@@ -98,7 +111,8 @@ const Mahasiswa = () => {
 
   // Handler membuka modal edit
   const handleEdit = (mhs) => {
-    setForm({ nim: mhs.nim, nama: mhs.nama });
+    //setForm({ nim: mhs.nim, nama: mhs.nama });
+    setForm({ id: mhs.id, nim: mhs.nim, nama: mhs.nama });
     setIsEdit(true);
     setIsModalOpen(true);
   };
@@ -106,6 +120,7 @@ const Mahasiswa = () => {
   // Handler konfirmasi hapus
   const handleDelete = (nim) => {
       confirmDelete(() => {
+      // deleteMahasiswa(nim);
       deleteMahasiswa(nim);
       toastSuccess("Data berhasil dihapus");
     });
@@ -123,7 +138,8 @@ const Mahasiswa = () => {
           data={mahasiswa}
           onEdit={handleEdit}
           onDelete={handleDelete}
-          onDetail={(nim) => navigate(`/admin/mahasiswa/${nim}`)}
+          // onDetail={(nim) => navigate(`/admin/mahasiswa/${nim}`)}
+          onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)} // sesuaikan juga
         />
       </Card>
       

@@ -50,7 +50,8 @@ const router = createBrowserRouter([
             element: <Mahasiswa />,
           },
           {
-            path: ":nim",
+            //path: ":nim",
+            path: ":id",
             element: <MahasiswaDetail />,
           },
         ],
@@ -62,7 +63,7 @@ const router = createBrowserRouter([
     element: <PageNotFound />,
   },
   {
-    path: "mahasiswa/:nim",
+     path: ":id", // ini yang diubah, sebelumnya pakai nim
     element: <MahasiswaDetail />,
   }
 ]);

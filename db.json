@@ -1,0 +1,20 @@
+{
+  "mahasiswa": [
+    {
+      "id": "1",
+      "nama": "Andi",
+      "nim": "A11.2020.00001"
+    },
+    {
+      "id": "2",
+      "nama": "Budi",
+      "nim": "A11.2020.00002"
+    },
+    {
+      "nim": "20211004",
+      "nama": "Ali",
+      "id": "H3LDIHW3No4"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
