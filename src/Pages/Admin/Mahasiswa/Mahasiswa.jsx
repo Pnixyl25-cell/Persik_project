@@ -4,6 +4,8 @@ import {
   confirmDelete,
   confirmUpdate,
 } from "@/Utils/Helpers/SwalHelpers";
+import { useAuthStateContext } from "@/Utils/Contexts/AuthContext";
+
 
 import Card from "@/Pages/Admin/Components/Card";
 import Heading from "@/Pages/Admin/Components/Heading";
@@ -22,7 +24,9 @@ import {
   deleteMahasiswa,
 } from "@/Utils/Apis/MahasiswaApi";
 
+
 const Mahasiswa = () => {
+  const { user } = useAuthStateContext();
   // Hanya gunakan SATU deklarasi state untuk mahasiswa
   const [mahasiswa, setMahasiswa] = useState([]);
   
@@ -32,12 +36,6 @@ const Mahasiswa = () => {
   const [isEdit, setIsEdit] = useState(false);
 
   const navigate = useNavigate();
-
-  // Simulasi fetch API
-  //const fetchMahasiswa = async () => {
-    // Bisa disimulasikan delay atau nanti diganti fetch API
-    //setMahasiswa(mahasiswaList);
-  //};
 
   const fetchMahasiswa = async () => {
   getAllMahasiswa().then((res) => setMahasiswa(res.data));

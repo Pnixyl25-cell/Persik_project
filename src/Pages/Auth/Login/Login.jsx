@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toastSuccess, toastError } from "@/Utils/Helpers/ToastHelpers";
 
+import { login } from "@/Utils/Apis/AuthApi";
+
 import Input from "@/Pages/Auth/Components/Input";
 import Label from "@/Pages/Auth/Components/Label";
 import Button from "@/Pages/Auth/Components/Button";
@@ -9,11 +11,11 @@ import Link from "@/Pages/Auth/Components/Link";
 import Card from "@/Pages/Auth/Components/Card";
 import Heading from "@/Pages/Auth/Components/Heading";
 import Form from "@/Pages/Auth/Components/Form";
-
-import { dummyUser } from "@/Data/Dummy";
+import { useAuthStateContext } from "@/Utils/Contexts/AuthContext";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { user, setUser } = useAuthStateContext();
 
   const [form, setForm] = useState({
     email: "",
@@ -24,18 +26,23 @@ const Login = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const { email, password } = form;
+  if (user) return <Navigate to="/admin" />;
 
-    if (email === dummyUser.email && password === dummyUser.password) {
-      localStorage.setItem("user", JSON.stringify(dummyUser));
-      toastSuccess("Login berhasil");
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  const { email, password } = form;
+  try {
+    const user = await login(email, password); // login = axios.get('/users?email=')
+    setUser(user); // ini akan simpan ke context + localStorage
+    toastSuccess("Login berhasil");
+
+    setTimeout(() => {
       navigate("/admin/dashboard");
-    } else {
-      toastError("Email atau password salah!");
-    }
-  };
+    }, 10); // beri waktu React update context
+  } catch (err) {
+    toastError(err.message);
+  }
+};
 
   return (
     <Card className="max-w-md">
