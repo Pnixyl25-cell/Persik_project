@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import {
   confirmDelete,
   confirmUpdate,
@@ -27,6 +27,10 @@ import {
 
 const Mahasiswa = () => {
   const { user } = useAuthStateContext();
+  const permissions = Array.isArray(user?.permission) ? user.permission : [];
+  const canCreateMahasiswa = permissions.includes("mahasiswa.create");
+  const canReadMahasiswa = permissions.includes("mahasiswa.read");
+
   // Hanya gunakan SATU deklarasi state untuk mahasiswa
   const [mahasiswa, setMahasiswa] = useState([]);
   
@@ -37,13 +41,15 @@ const Mahasiswa = () => {
 
   const navigate = useNavigate();
 
-  const fetchMahasiswa = async () => {
-  getAllMahasiswa().then((res) => setMahasiswa(res.data));
-};
-  
   useEffect(() => {
-    setTimeout(() => fetchMahasiswa(), 500);
-  }, []);
+    if (!user || !canReadMahasiswa) return;
+
+    const timeoutId = setTimeout(() => {
+      getAllMahasiswa().then((res) => setMahasiswa(res.data));
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [user, canReadMahasiswa]);
 
   // Handler untuk menambah data
   const addMahasiswa = (newData) => {
@@ -124,21 +130,28 @@ const Mahasiswa = () => {
     });
   };
 
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+
   return (
     <>
       <Card>
         <div className="flex justify-between items-center mb-4">
           <Heading as="h2" className="mb-0 text-left">Daftar Mahasiswa</Heading>
-          <Button onClick={openAddModal}>+ Tambah Mahasiswa</Button>
+          {canCreateMahasiswa && (
+            <Button onClick={openAddModal}>+ Tambah Mahasiswa</Button>
+          )}
         </div>
 
-        <MahasiswaTable
-          data={mahasiswa}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          // onDetail={(nim) => navigate(`/admin/mahasiswa/${nim}`)}
-          onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)} // sesuaikan juga
-        />
+        {canReadMahasiswa && (
+          <MahasiswaTable
+            data={mahasiswa}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)}
+          />
+        )}
       </Card>
       
       {isModalOpen && (
