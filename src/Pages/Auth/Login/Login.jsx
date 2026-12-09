@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { toastSuccess, toastError } from "@/Utils/Helpers/ToastHelpers";
 
 import { login } from "@/Utils/Apis/AuthApi";
