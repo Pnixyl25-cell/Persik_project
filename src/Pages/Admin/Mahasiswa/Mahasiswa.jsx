@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import {confirmDelete,confirmUpdate,} from "@/Utils/Helpers/SwalHelpers";
 
-import { toastSuccess } from "@/Utils/Helpers/ToastHelpers";
+import { toastError, toastSuccess } from "@/Utils/Helpers/ToastHelpers";
 
 import Card from "@/Pages/Admin/Components/Card";
 import Heading from "@/Pages/Admin/Components/Heading";
@@ -20,6 +20,7 @@ import { useAuthStateContext } from "../../../Utils/Contexts/AuthContext";
 import { useKelas } from "../../../Utils/Hooks/useKelas";
 import { useMataKuliah } from "../../../Utils/Hooks/useMataKuliah";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getAllMahasiswa, storeMahasiswa, updateMahasiswa, deleteMahasiswa } from "@/Utils/Apis/MahasiswaApi";
 
 import {
   useMahasiswa,
@@ -31,25 +32,46 @@ import {
 const Mahasiswa = () => {
   
   const { user } = useAuthStateContext();
+  const queryClient = useQueryClient();
   //const [mahasiswa, setMahasiswa] = useState([]);
 
-  const { data: mahasiswa = [] } = useMahasiswa();
-  const { data: kelas = [] } = useKelas();
-  const { data: mataKuliah = [] } = useMataKuliah();
+  //const { data: kelas = [] } = useKelas();
+  //const { data: mataKuliah = [] } = useMataKuliah();
   const { mutate: store } = useStoreMahasiswa();
   const { mutate: update } = useUpdateMahasiswa();
   const { mutate: remove } = useDeleteMahasiswa();
 
-  const fetchMahasiswa = async () => {
-    getAllMahasiswa().then((res) => setMahasiswa(res.data));
-  };
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(5);
+  const [sortBy, setSortBy] = useState("name");
+  const [sortOrder, setSortOrder] = useState("asc");
+  const [search, setSearch] = useState("");
 
   // useEffect(() => {
 	//   setTimeout(() => fetchMahasiswa(), 500);
 	// }, []);
 
+    const {
+    data: result = { data: [], total: 0 },
+    isLoading: isLoadingMahasiswa,
+  } = useMahasiswa({
+    q: search,
+    _sort: sortBy,
+    _order: sortOrder,
+    _page: page,
+    _limit: limit,
+  });
+
+  const { data: mahasiswa = [] } = result;
+  const totalCount = result.total;
+  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+
+  const fetchMahasiswa = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["mahasiswa"] });
+  };
+
   const addMahasiswa = (newData) => {
-    setMahasiswa([...mahasiswa, newData]);
+    store(newData);
   };
 
   const [form, setForm] = useState({ nim: "", nama: "" });
@@ -86,6 +108,15 @@ const Mahasiswa = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
 
+  const resetForm = () => {
+    setForm({ nim: "", nama: "" });
+    setIsEdit(false);
+    setIsModalOpen(false);
+  };
+
+  const handlePrev = () => setPage((prev) => Math.max(prev - 1, 1));
+  const handleNext = () => setPage((prev) => Math.min(prev + 1, totalPages));
+
   const openAddModal = () => {
     setIsModalOpen(true);
     setForm({ nim: "", nama: "" });
@@ -115,6 +146,82 @@ const Mahasiswa = () => {
           <Button onClick={() => openAddModal()}>+ Tambah Mahasiswa</Button>
         )}
       </div>
+            <div className="flex flex-wrap gap-2 mb-4">
+        {/* Search */}
+        <input
+          type="text"
+          placeholder="Cari nama/NIM..."
+          className="border px-3 py-1 rounded flex-grow"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+        />
+
+        {/* Sort By Field */}
+        <select
+          value={sortBy}
+          onChange={(e) => {
+            setSortBy(e.target.value);
+            setPage(1);
+          }}
+          className="border px-3 py-1 rounded"
+        >
+          <option value="name">Sort by Nama</option>
+          <option value="nim">Sort by NIM</option>
+          <option value="max_sks">Sort by Max SKS</option>
+        </select>
+
+        {/* Sort Order */}
+        <select
+          value={sortOrder}
+          onChange={(e) => {
+            setSortOrder(e.target.value);
+            setPage(1);
+          }}
+          className="border px-3 py-1 rounded"
+        >
+          <option value="asc">Asc</option>
+          <option value="desc">Desc</option>
+        </select>
+        
+        {/* Per Page */}
+        <select
+          value={limit}
+          onChange={(e) => {
+            setLimit(Number(e.target.value));
+            setPage(1);
+          }}
+          className="border px-3 py-1 rounded"
+        >
+          <option value={5}>5 / halaman</option>
+          <option value={10}>10 / halaman</option>
+          <option value={25}>25 / halaman</option>
+        </select>
+      </div>
+
+      <div className="flex justify-between items-center mt-4">
+      <p className="text-sm">
+        Halaman {page} dari {totalPages}
+      </p>
+      <div className="flex gap-2">
+        <button
+          className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
+          onClick={handlePrev}
+          disabled={page === 1}
+        >
+          Prev
+        </button>
+        <button
+          className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
+          onClick={handleNext}
+          disabled={page === totalPages}
+        >
+          Next
+        </button>
+      </div>
+    </div>
 
       {user.permission.includes("mahasiswa.read") && (
         <MahasiswaTable
@@ -122,6 +229,7 @@ const Mahasiswa = () => {
           onEdit={handleEdit}
           onDelete={handleDelete}
           onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)}
+          isLoading={isLoadingMahasiswa}
         />
       )}
     </Card>
