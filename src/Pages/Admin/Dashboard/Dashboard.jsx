@@ -101,3 +101,5 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
+// fiks bug untuk tombol log out karna tertimpa chart biar gk tertimpa saat mau log out
