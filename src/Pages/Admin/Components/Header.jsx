@@ -18,7 +18,7 @@ const Header = () => {
 };
 
   return (
-    <header className="bg-white shadow-md">
+    <header className="relative z-20 bg-white shadow-md">
       <div className="flex justify-between items-center px-6 py-4">
         <h1>Login sebagai: <strong>{user?.role}</strong></h1>
         <div className="relative">
@@ -28,7 +28,7 @@ const Header = () => {
           />
           <div
             id="profileMenu"
-            className="absolute right-0 mt-2 w-40 bg-white rounded-md shadow-lg py-2 hidden"
+            className="absolute right-0 z-30 mt-2 w-40 bg-white rounded-md shadow-lg py-2 hidden"
           >
             <a href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
               Profile
