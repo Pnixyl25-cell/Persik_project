@@ -54,7 +54,7 @@ const MahasiswaDetail = () => {
           </tr>
           <tr>
             <td className="py-2 px-4 font-medium">Nama</td>
-            <td className="py-2 px-4">{mahasiswa.nama}</td>
+            <td className="py-2 px-4">{mahasiswa.name}</td>
           </tr>
         </tbody>
       </table>

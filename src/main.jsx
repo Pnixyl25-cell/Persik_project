@@ -13,6 +13,7 @@ import Login from "@/Pages/Auth/Login/Login";
 import Dashboard from "@/Pages/Admin/Dashboard/Dashboard";
 import Mahasiswa from "@/Pages/Admin/Mahasiswa/Mahasiswa";
 import MahasiswaDetail from "@/Pages/Admin/MahasiswaDetail/MahasiswaDetail";
+import RencanaStudi from "@/Pages/Admin/RencanaStudi/RencanaStudi";
 import PageNotFound from "@/Pages/Error/PageNotFound";
 import { AuthProvider } from "./Utils/Contexts/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -69,6 +70,14 @@ const router = createBrowserRouter([
   {
      path: ":id", // ini yang diubah, sebelumnya pakai nim
     element: <MahasiswaDetail />,
+  },
+  {
+    path: "rencana-studi",
+    element: (
+      <ProtectedRoute>
+        <RencanaStudi />
+      </ProtectedRoute>
+    )
   }
 ]);
 

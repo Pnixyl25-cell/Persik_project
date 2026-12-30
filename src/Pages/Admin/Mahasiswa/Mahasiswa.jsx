@@ -21,6 +21,8 @@ import { useKelas } from "../../../Utils/Hooks/useKelas";
 import { useMataKuliah } from "../../../Utils/Hooks/useMataKuliah";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getAllMahasiswa, storeMahasiswa, updateMahasiswa, deleteMahasiswa } from "@/Utils/Apis/MahasiswaApi";
+import { getAllKelas } from "@/Utils/Apis/KelasApi";
+import { getAllMataKuliah } from "@/Utils/Apis/MataKuliahApi";
 
 import {
   useMahasiswa,
@@ -30,13 +32,12 @@ import {
 } from "@/Utils/Hooks/useMahasiswa";
 
 const Mahasiswa = () => {
+  const [kelas, setKelas] = useState([]);
+  const [mataKuliah, setMataKuliah] = useState([]);
   
   const { user } = useAuthStateContext();
   const queryClient = useQueryClient();
-  //const [mahasiswa, setMahasiswa] = useState([]);
-
-  //const { data: kelas = [] } = useKelas();
-  //const { data: mataKuliah = [] } = useMataKuliah();
+  
   const { mutate: store } = useStoreMahasiswa();
   const { mutate: update } = useUpdateMahasiswa();
   const { mutate: remove } = useDeleteMahasiswa();
@@ -47,9 +48,19 @@ const Mahasiswa = () => {
   const [sortOrder, setSortOrder] = useState("asc");
   const [search, setSearch] = useState("");
 
-  // useEffect(() => {
-	//   setTimeout(() => fetchMahasiswa(), 500);
-	// }, []);
+  useEffect(() => {
+    // ...
+    setTimeout(() => fetchData(), 500) // diganti ini karena akan digunakan fetch banyak
+  }, []);
+
+  const fetchData = async () => {
+  const [resKelas, resMataKuliah] = await Promise.all([
+    getAllKelas(),
+    getAllMataKuliah(),
+  ]);
+  setKelas(resKelas.data);
+  setMataKuliah(resMataKuliah.data);
+};
 
     const {
     data: result = { data: [], total: 0 },
@@ -74,23 +85,34 @@ const Mahasiswa = () => {
     store(newData);
   };
 
-  const [form, setForm] = useState({ nim: "", nama: "" });
+  const [form, setForm] = useState({ nim: "", name: "", max_sks: 0 });
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({
+      ...form,
+      [name]: name === "max_sks" ? Number(value) : value,
+    });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.nim || !form.nama) {
-      toastError("NIM dan Nama wajib diisi");
+    if (!form.nim || !form.name || !form.max_sks) {
+      toastError("NIM, Nama, dan Max SKS wajib diisi");
       return;
     }
 
     if (isEdit) {
-    confirmUpdate(() => {
-      update({ id: form.id, data: form });
-      resetForm();
-    });
+      confirmUpdate(() => {
+        update({
+          id: form.id,
+          data: {
+            nim: form.nim,
+            name: form.name,
+            max_sks: Number(form.max_sks),
+          },
+        });
+        resetForm();
+      });
     } else {
       const exists = mahasiswa.find((m) => m.nim === form.nim);
       if (exists) {
@@ -100,7 +122,7 @@ const Mahasiswa = () => {
       store(form);
       resetForm();
       toastSuccess("Data berhasil ditambahkan");
-      setForm({ nim: "", nama: "" });
+      setForm({ nim: "", name: "", max_sks: 0 });
       setIsModalOpen(false);
     }
   };
@@ -109,7 +131,7 @@ const Mahasiswa = () => {
   const [isEdit, setIsEdit] = useState(false);
 
   const resetForm = () => {
-    setForm({ nim: "", nama: "" });
+    setForm({ nim: "", name: "", max_sks: 0 });
     setIsEdit(false);
     setIsModalOpen(false);
   };
@@ -119,12 +141,16 @@ const Mahasiswa = () => {
 
   const openAddModal = () => {
     setIsModalOpen(true);
-    setForm({ nim: "", nama: "" });
+    setForm({ nim: "", name: "", max_sks: 0 });
     setIsEdit(false);
   }
+  const openEditModal = (mhs) => {
+  setForm({ id: mhs.id, nim: mhs.nim, name: mhs.name, max_sks: mhs.max_sks });
+  // ...
+};
 
   const handleEdit = (mhs) => {
-    setForm({ id: mhs.id, nim: mhs.nim, nama: mhs.nama });
+    setForm({ id: mhs.id, nim: mhs.nim, name: mhs.name, max_sks: mhs.max_sks });
     setIsEdit(true);
     setIsModalOpen(true);
   };
@@ -134,6 +160,12 @@ const Mahasiswa = () => {
       remove(id);
     });
   };
+  const getTotalSks = (mhsId) => {
+  return kelas
+    .filter(k => k.mahasiswa_ids.includes(mhsId))
+    .map(k => mataKuliah.find(mk => mk.id === k.mata_kuliah_id)?.sks || 0)
+    .reduce((a, b) => a + b, 0);
+};
 
   const navigate = useNavigate();
 
@@ -230,6 +262,7 @@ const Mahasiswa = () => {
           onDelete={handleDelete}
           onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)}
           isLoading={isLoadingMahasiswa}
+          getTotalSks={getTotalSks}
         />
       )}
     </Card>
