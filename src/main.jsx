@@ -61,6 +61,10 @@ const router = createBrowserRouter([
           },
         ],
       },
+      {
+        path: "rencana-studi",
+        element: <RencanaStudi />,
+      },
     ],
   },
   {
@@ -71,14 +75,6 @@ const router = createBrowserRouter([
      path: ":id", // ini yang diubah, sebelumnya pakai nim
     element: <MahasiswaDetail />,
   },
-  {
-    path: "rencana-studi",
-    element: (
-      <ProtectedRoute>
-        <RencanaStudi />
-      </ProtectedRoute>
-    )
-  }
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")).render(

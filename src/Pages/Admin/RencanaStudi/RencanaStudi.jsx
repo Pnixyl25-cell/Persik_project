@@ -14,9 +14,18 @@ import { confirmDelete } from "@/Utils/Helpers/SwalHelpers";
 
 
 const RencanaStudi  = () => {
-      useEffect(() => {
-      fetchData();
-    }, []);
+  const { user } = useAuthStateContext();
+  const [kelas, setKelas] = useState([]);
+  const [dosen, setDosen] = useState([]);
+  const [mahasiswa, setMahasiswa] = useState([]);
+  const [mataKuliah, setMataKuliah] = useState([]);
+
+  const [selectedMhs, setSelectedMhs] = useState({});
+  const [selectedDsn, setSelectedDsn] = useState({});
+
+  const [form, setForm] = useState({ mata_kuliah_id: "", dosen_id: "" });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const fetchData = async () => {
   const [resKelas, resDosen, resMahasiswa, resMataKuliah] = await Promise.all([
     getAllKelas(),
@@ -29,23 +38,18 @@ const RencanaStudi  = () => {
   setMahasiswa(resMahasiswa.data);
   setMataKuliah(resMataKuliah.data);
 };
+  useEffect(() => {
+    const loadData = async () => {
+      await fetchData();
+    };
+    loadData();
+  }, []);
+
 const mataKuliahSudahDipakai = kelas.map(k => k.mata_kuliah_id);
 const mataKuliahBelumAdaKelas = mataKuliah.filter(m => !mataKuliahSudahDipakai.includes(m.id));
 
 const getMaxSks = (id) => mahasiswa.find(m => m.id === id)?.max_sks || 0;
 const getDosenMaxSks = (id) => dosen.find(d => d.id === id)?.max_sks || 0;
-
-const { user } = useAuthStateContext();
-const [kelas, setKelas] = useState([]);
-const [dosen, setDosen] = useState([]);
-const [mahasiswa, setMahasiswa] = useState([]);
-const [mataKuliah, setMataKuliah] = useState([]);
-
-const [selectedMhs, setSelectedMhs] = useState({});
-const [selectedDsn, setSelectedDsn] = useState({});
-
-const [form, setForm] = useState({ mata_kuliah_id: "", dosen_id: "" });
-const [isModalOpen, setIsModalOpen] = useState(false);
 
 
 const handleAddMahasiswa = async (kelasItem, mhsId) => {
@@ -146,18 +150,14 @@ const handleChange = (e) => {
 
 return (
   <>
-  {user.permission.includes("rencana-studi.page") && (
-  <Button onClick={openAddModal}>+ Tambah Kelas</Button>
-)}
-	  <Card>
-  <div className="flex justify-between items-center mb-4">
-    <Heading as="h2">Rencana Studi</Heading>
-    {user.permission.includes("rencana-studi.page") && (
-      <Button onClick={openAddModal}>+ Tambah Kelas</Button>
-    )}
-  </div>
-  ...
-</Card>
+    <Card>
+      <div className="flex justify-between items-center mb-4">
+        <Heading as="h2">Rencana Studi</Heading>
+        {user.permission.includes("rencana-studi.page") && (
+          <Button onClick={openAddModal}>+ Tambah Kelas</Button>
+        )}
+      </div>
+    </Card>
     <TableRencanaStudi
   kelas={kelas}
   mahasiswa={mahasiswa}
