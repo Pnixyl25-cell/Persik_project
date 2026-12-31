@@ -233,37 +233,40 @@ const Mahasiswa = () => {
         </select>
       </div>
 
-      <div className="flex justify-between items-center mt-4">
-      <p className="text-sm">
-        Halaman {page} dari {totalPages}
-      </p>
-      <div className="flex gap-2">
-        <button
-          className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
-          onClick={handlePrev}
-          disabled={page === 1}
-        >
-          Prev
-        </button>
-        <button
-          className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
-          onClick={handleNext}
-          disabled={page === totalPages}
-        >
-          Next
-        </button>
-      </div>
-    </div>
-
       {user.permission.includes("mahasiswa.read") && (
-        <MahasiswaTable
-          data={mahasiswa}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)}
-          isLoading={isLoadingMahasiswa}
-          getTotalSks={getTotalSks}
-        />
+        <>
+          <MahasiswaTable
+            data={mahasiswa}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)}
+            isLoading={isLoadingMahasiswa}
+            getTotalSks={getTotalSks}
+          />
+          <div className="mt-4 flex items-center justify-between">
+            <p className="text-sm text-gray-600">
+              Halaman {page} dari {totalPages}
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="rounded bg-gray-900 px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={handlePrev}
+                disabled={page === 1}
+              >
+                Prev
+              </button>
+              <button
+                type="button"
+                className="rounded bg-gray-900 px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={handleNext}
+                disabled={page === totalPages}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </Card>
 
